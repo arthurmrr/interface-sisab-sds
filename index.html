@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Macro SISAB - SDS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef5f3;
+      color: #183b37;
+    }
+    header {
+      background: #08756b;
+      color: white;
+      padding: 26px 18px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 27px; }
+    header p { margin: 8px 0 0; }
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 850px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #c8dcda;
+      box-shadow: 0 8px 24px rgba(0,0,0,.06);
+    }
+    h2 { margin: 0 0 12px; }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #bfd5d2;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    textarea {
+      min-height: 320px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    .help {
+      color: #5c706d;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 4px 0 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 14px;
+    }
+    .primary { background: #08756b; color: white; }
+    .secondary { background: #dcefeb; color: #064c46; }
+    .status {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      display: none;
+      font-size: 14px;
+    }
+    .ok { display: block; background: #dff0ed; color: #064c46; }
+    .erro { display: block; background: #fee4e2; color: #9b1c16; }
+    pre {
+      background: #f5faf9;
+      border: 1px dashed #bfd5d2;
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      min-height: 130px;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+    }
+    code {
+      background: #dff0ed;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Gerador de Macro SISAB - SDS/UnB</h1>
+  <p>Interface simples para gerar JSON do Ui.Vision</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Configuração</h2>
+    <p class="help">Preencha os campos e clique em <strong>Gerar JSON</strong>. Depois baixe o arquivo e importe no Ui.Vision.</p>
+
+    <label for="modo">Modo de coleta</label>
+    <select id="modo">
+      <option value="inclui">Mês informado + 11 anteriores</option>
+      <option value="antes">Somente meses anteriores ao mês informado</option>
+      <option value="recente">Mês mais recente do SISAB + anteriores</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label for="referencia">Competência de referência</label>
+        <input id="referencia" value="202409" maxlength="6" />
+        <p class="help">Formato <code>AAAAMM</code>. Ex.: 202409.</p>
+      </div>
+      <div>
+        <label for="qtd">Quantidade de meses</label>
+        <input id="qtd" type="number" min="1" max="36" value="12" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="codigo">Código do indicador</label>
+        <input id="codigo" value="ABP024" />
+      </div>
+      <div>
+        <label for="indicador">Nome do indicador</label>
+        <input id="indicador" value="Rast. cardiovascular" />
+      </div>
+    </div>
+
+    <label for="tipo">Tipo de produção</label>
+    <input id="tipo" value="Atendimento Individual" />
+
+    <div class="row">
+      <div>
+        <label for="macro">Nome do macro</label>
+        <input id="macro" value="MACRO_SISAB_SDS_GERADO" />
+      </div>
+      <div>
+        <label for="csv">Nome do CSV</label>
+        <input id="csv" value="dados_sisab.csv" />
+      </div>
+    </div>
+
+    <button id="btnGerar" class="primary" type="button">Gerar JSON</button>
+    <button id="btnBaixar" class="secondary" type="button">Baixar JSON</button>
+    <button id="btnCopiar" class="secondary" type="button">Copiar JSON</button>
+
+    <div id="status" class="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Prévia</h2>
+    <p class="help">Mostra quais competências serão consultadas. No modo “mais recente”, a sequência real será calculada no SISAB.</p>
+    <pre id="preview"></pre>
+
+    <h2>Como usar</h2>
+    <p class="help">
+      1. Clique em <strong>Gerar JSON</strong>.<br>
+      2. Clique em <strong>Baixar JSON</strong>.<br>
+      3. Importe o arquivo no Ui.Vision.<br>
+      4. Rode com <strong>Play</strong>, não com LOOP.<br>
+      5. O resultado será salvo no arquivo CSV configurado.
+    </p>
+  </section>
+
+  <section class="card" style="grid-column: 1 / -1;">
+    <h2>JSON gerado</h2>
+    <textarea id="saida" placeholder="O JSON aparecerá aqui depois de clicar em Gerar JSON."></textarea>
+  </section>
+</main>
+
+<script>
+(function () {
+  var jsonGerado = "";
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function mostrarStatus(texto, tipo) {
+    var s = el("status");
+    s.textContent = texto;
+    s.className = "status " + tipo;
+  }
+
+  function cmd(command, target, value) {
+    return {
+      Command: command,
+      Target: target || "",
+      Value: value || "",
+      Description: ""
+    };
+  }
+
+  function soNumeros(v) {
+    return String(v || "").replace(/[^0-9]/g, "");
+  }
+
+  function validarCompetencia(v) {
+    v = soNumeros(v);
+    if (!/^\d{6}$/.test(v)) return false;
+    var mes = Number(v.slice(4, 6));
+    return mes >= 1 && mes <= 12;
+  }
+
+  function menosMeses(ref, offset) {
+    var ano = Number(ref.slice(0, 4));
+    var mes = Number(ref.slice(4, 6));
+    var total = ano * 12 + (mes - 1) - offset;
+    var ano2 = Math.floor(total / 12);
+    var mes2 = (total % 12) + 1;
+    return String(ano2) + String(mes2).padStart(2, "0");
+  }
+
+  function atualizarPreview() {
+    var modo = el("modo").value;
+    var ref = soNumeros(el("referencia").value);
+    var qtd = Number(el("qtd").value || 12);
+
+    if (modo === "recente") {
+      var exemplo = [];
+      exemplo.push("A competência mais recente será detectada automaticamente no SISAB.");
+      exemplo.push("");
+      exemplo.push("Exemplo: se o SISAB tiver 202608 como mais recente:");
+      for (var i = 0; i < Math.min(qtd, 18); i++) {
+        exemplo.push(menosMeses("202608", i));
+      }
+      el("preview").textContent = exemplo.join("\n");
+      return;
+    }
+
+    if (!validarCompetencia(ref)) {
+      el("preview").textContent = "Competência inválida. Use AAAAMM. Ex.: 202409.";
+      return;
+    }
+
+    var inicio = modo === "antes" ? 1 : 0;
+    var linhas = [];
+    for (var j = 0; j < qtd; j++) {
+      linhas.push(menosMeses(ref, inicio + j));
+    }
+    el("preview").textContent = linhas.join("\n");
+  }
+
+  function jsCalculaCompetencia(modo, offset) {
+    if (modo === "recente") {
+      return ""
+        + "var container = document.querySelector('#competencia'); "
+        + "if (!container) { return 'FILTRO_COMPETENCIA_NAO_ENCONTRADO'; } "
+        + "var valores = Array.from(container.querySelectorAll('input[type=checkbox]'))"
+        + ".map(function(x){ return (x.value || '').trim(); })"
+        + ".filter(function(v){ return /^\\d{6}$/.test(v); })"
+        + ".map(function(v){ return Number(v); })"
+        + ".sort(function(a,b){ return b-a; }); "
+        + "if (valores.length === 0) { return 'NENHUMA_COMPETENCIA_ENCONTRADA'; } "
+        + "var ref = String(valores[0]); "
+        + "window.sdsCompetenciaReferencia = ref; "
+        + "var offset = " + offset + "; "
+        + "var ano = Number(ref.slice(0,4)); "
+        + "var mes = Number(ref.slice(4,6)); "
+        + "var total = ano * 12 + (mes - 1) - offset; "
+        + "var alvoAno = Math.floor(total / 12); "
+        + "var alvoMes = (total % 12) + 1; "
+        + "var alvo = String(alvoAno) + String(alvoMes).padStart(2,'0'); "
+        + "window.sdsCompetenciaAlvo = alvo; "
+        + "return alvo;";
+    }
+
+    return ""
+      + "var offset = " + offset + "; "
+      + "var ref = String(${competenciaReferencia} || '').replace(/[^0-9]/g,'').trim(); "
+      + "if (!/^\\d{6}$/.test(ref)) { return 'REFERENCIA_INVALIDA: ' + ref; } "
+      + "var ano = Number(ref.slice(0,4)); "
+      + "var mes = Number(ref.slice(4,6)); "
+      + "if (mes < 1 || mes > 12) { return 'REFERENCIA_INVALIDA: ' + ref; } "
+      + "window.sdsCompetenciaReferencia = ref; "
+      + "var total = ano * 12 + (mes - 1) - offset; "
+      + "var alvoAno = Math.floor(total / 12); "
+      + "var alvoMes = (total % 12) + 1; "
+      + "var alvo = String(alvoAno) + String(alvoMes).padStart(2,'0'); "
+      + "window.sdsCompetenciaAlvo = alvo; "
+      + "return alvo;";
+  }
+
+  function jsSelecionaCompetencia() {
+    return ""
+      + "var alvo = window.sdsCompetenciaAlvo || ''; "
+      + "var status = 'OK'; "
+      + "var container = document.querySelector('#competencia'); "
+      + "if (!container) { status = 'FILTRO_COMPETENCIA_NAO_ENCONTRADO'; window.sdsStatusCompetencia = status; return status; } "
+      + "function clicar(cb) { var label = cb.closest('label'); if (label) { label.click(); } else { cb.click(); } } "
+      + "container.querySelectorAll('input[type=checkbox]').forEach(function(cb) { if (!cb.disabled && cb.checked) { clicar(cb); } }); "
+      + "var cb = Array.from(container.querySelectorAll('input[type=checkbox]')).find(function(x) { return (x.value || '').trim() === alvo; }); "
+      + "if (!cb) { status = 'COMPETENCIA_NAO_ENCONTRADA: ' + alvo; window.sdsStatusCompetencia = status; return status; } "
+      + "if (!cb.checked) { clicar(cb); } "
+      + "window.sdsStatusCompetencia = status; "
+      + "return status;";
+  }
+
+  function jsSelecionaIndicador() {
+    return ""
+      + "var ind = String('${codigoIndicador}' || '').replace(/^['\\\"]|['\\\"]$/g,'').trim(); "
+      + "var nome = String('${nomeIndicador}' || '').replace(/^['\\\"]|['\\\"]$/g,'').toLowerCase(); "
+      + "var status = 'OK'; "
+      + "var box = document.querySelector('#filtrosAtendIndividual > div > div > div:nth-child(3) > div'); "
+      + "var container = box || document.querySelector('#filtrosAtendIndividual'); "
+      + "if (!container) { status = 'FILTRO_INDICADOR_NAO_ENCONTRADO'; window.sdsStatusIndicador = status; return status; } "
+      + "function textoLabel(cb) { var label = cb.closest('label'); return label ? (label.textContent || '').trim().toLowerCase() : ''; } "
+      + "function clicar(cb) { var label = cb.closest('label'); if (label) { label.click(); } else { cb.click(); } } "
+      + "var todos = Array.from(container.querySelectorAll('input[type=checkbox]')); "
+      + "var cb = todos.find(function(x) { return (x.value || '').trim() === ind; }); "
+      + "if (!cb) { cb = todos.find(function(x) { var t = textoLabel(x); return t.indexOf('rast') >= 0 && t.indexOf('cardiovascular') >= 0; }); } "
+      + "if (!cb) { status = 'INDICADOR_NAO_ENCONTRADO: ' + ind; window.sdsStatusIndicador = status; return status; } "
+      + "todos.forEach(function(x) { if (!x.disabled && x.checked && x !== cb) { clicar(x); } }); "
+      + "if (!cb.checked) { clicar(cb); } "
+      + "window.sdsStatusIndicador = status; "
+      + "return status;";
+  }
+
+  function jsLerValor() {
+    return ""
+      + "var sc = window.sdsStatusCompetencia || ''; "
+      + "var si = window.sdsStatusIndicador || ''; "
+      + "if (sc && sc !== 'OK') { return sc; } "
+      + "if (si && si !== 'OK') { return si; } "
+      + "var cells = Array.from(document.querySelectorAll('#tabela tbody tr td:nth-child(2)')); "
+      + "var textos = cells.map(function(td){ return (td.textContent || '').trim(); })"
+      + ".filter(function(t){ return t && t !== 'OK' && /\\d/.test(t); }); "
+      + "if (textos.length > 0) { return textos[0]; } "
+      + "return 'SEM_DADO_NUMERICO_NA_TABELA';";
+  }
+
+  function adicionarBloco(commands, modo, offset) {
+    commands.push(cmd("echo", "========== Coleta " + (offset + 1) + " =========="));
+    commands.push(cmd("store", "true", "!ERRORIGNORE"));
+    commands.push(cmd("click", "xpath=//*[@id=\"competencia\"]/div/button/span"));
+    commands.push(cmd("store", "false", "!ERRORIGNORE"));
+    commands.push(cmd("pause", "1200"));
+
+    commands.push(cmd("executeScript", jsCalculaCompetencia(modo, offset), "competencia"));
+    commands.push(cmd("executeScript", "return window.sdsCompetenciaReferencia || '';", "referenciaUsada"));
+    commands.push(cmd("echo", "referencia=${referenciaUsada} | competencia=${competencia}"));
+
+    commands.push(cmd("executeScript", jsSelecionaCompetencia(), "statusCompetencia"));
+    commands.push(cmd("echo", "statusCompetencia=${statusCompetencia}"));
+
+    commands.push(cmd("click", "id=tpProducao"));
+    commands.push(cmd("select", "id=tpProducao", "label=${tipoProducao}"));
+    commands.push(cmd("pause", "2000"));
+
+    commands.push(cmd("store", "true", "!ERRORIGNORE"));
+    commands.push(cmd("click", "xpath=//*[@id=\"filtrosAtendIndividual\"]/div/div/div[3]/div/button/span"));
+    commands.push(cmd("store", "false", "!ERRORIGNORE"));
+    commands.push(cmd("pause", "1500"));
+
+    commands.push(cmd("executeScript", jsSelecionaIndicador(), "statusIndicador"));
+    commands.push(cmd("echo", "statusIndicador=${statusIndicador}"));
+
+    commands.push(cmd("executeScript", "var tb = document.querySelector('#tabela tbody'); if (tb) { tb.innerHTML = ''; } return 'OK';", "resetTabela"));
+    commands.push(cmd("click", "id=verTela"));
+    commands.push(cmd("pause", "10000"));
+
+    commands.push(cmd("store", "true", "!ERRORIGNORE"));
+    commands.push(cmd("waitForElementVisible", "xpath=//*[@id='tabela']/tbody/tr/td[2][normalize-space()!='' and normalize-space()!='OK']", "120000"));
+    commands.push(cmd("store", "false", "!ERRORIGNORE"));
+    commands.push(cmd("pause", "3000"));
+
+    commands.push(cmd("executeScript", jsLerValor(), "valor"));
+    commands.push(cmd("echo", "CSV: referencia=${referenciaUsada} | competencia=${competencia} | indicador=${codigoIndicador} | valor=${valor}"));
+
+    commands.push(cmd("store", "${referenciaUsada}", "!csvLine"));
+    commands.push(cmd("store", "${competencia}", "!csvLine"));
+    commands.push(cmd("store", "${codigoIndicador}", "!csvLine"));
+    commands.push(cmd("store", "${valor}", "!csvLine"));
+    commands.push(cmd("csvSave", "${nomeCsv}"));
+    commands.push(cmd("echo", "Linha salva no ${nomeCsv}"));
+    commands.push(cmd("pause", "2000"));
+  }
+
+  function montarMacro() {
+    var modo = el("modo").value;
+    var ref = soNumeros(el("referencia").value);
+    var qtd = Number(el("qtd").value || 12);
+    var codigo = el("codigo").value.trim() || "ABP024";
+    var indicador = el("indicador").value.trim() || "Rast. cardiovascular";
+    var tipo = el("tipo").value.trim() || "Atendimento Individual";
+    var macro = el("macro").value.trim() || "MACRO_SISAB_SDS_GERADO";
+    var csv = el("csv").value.trim() || "dados_sisab.csv";
+
+    if (modo !== "recente" && !validarCompetencia(ref)) {
+      throw new Error("Competência inválida. Use o formato AAAAMM. Ex.: 202409.");
+    }
+    if (qtd < 1 || qtd > 36) {
+      throw new Error("Quantidade de meses deve estar entre 1 e 36.");
+    }
+
+    var commands = [];
+    commands.push(cmd("store", "FASTV1", "!replayspeed"));
+    commands.push(cmd("store", codigo, "codigoIndicador"));
+    commands.push(cmd("store", indicador, "nomeIndicador"));
+    commands.push(cmd("store", tipo, "tipoProducao"));
+    commands.push(cmd("store", csv, "nomeCsv"));
+
+    if (modo !== "recente") {
+      commands.push(cmd("store", ref, "competenciaReferencia"));
+    }
+
+    commands.push(cmd("open", "https://sisab.saude.gov.br/paginas/acessoRestrito/relatorio/federal/saude/RelSauProducao.xhtml"));
+    commands.push(cmd("pause", "10000"));
+    commands.push(cmd("waitForElementVisible", "xpath=//*[@id=\"competencia\"]/div/button/span", "120000"));
+
+    var inicio = modo === "antes" ? 1 : 0;
+    for (var i = 0; i < qtd; i++) {
+      adicionarBloco(commands, modo, inicio + i);
+    }
+
+    return {
+      Name: macro,
+      CreationDate: new Date().toISOString().slice(0, 10),
+      Commands: commands
+    };
+  }
+
+  function gerarJson() {
+    try {
+      var macro = montarMacro();
+      jsonGerado = JSON.stringify(macro, null, 2);
+      el("saida").value = jsonGerado;
+      atualizarPreview();
+      mostrarStatus("JSON gerado com sucesso. Agora clique em Baixar JSON.", "ok");
+    } catch (e) {
+      jsonGerado = "";
+      el("saida").value = "";
+      mostrarStatus(e.message, "erro");
+    }
+  }
+
+  function baixarJson() {
+    if (!jsonGerado) gerarJson();
+    if (!jsonGerado) return;
+
+    var nome = (el("macro").value.trim() || "MACRO_SISAB_SDS_GERADO").replace(/[^a-zA-Z0-9_-]/g, "_") + ".json";
+    var blob = new Blob([jsonGerado], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    mostrarStatus("Download iniciado. Se o navegador bloquear, copie o JSON manualmente pela caixa abaixo.", "ok");
+  }
+
+  function copiarJson() {
+    if (!jsonGerado) gerarJson();
+    if (!jsonGerado) return;
+
+    var area = el("saida");
+    area.focus();
+    area.select();
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(jsonGerado).then(function () {
+        mostrarStatus("JSON copiado.", "ok");
+      }).catch(function () {
+        document.execCommand("copy");
+        mostrarStatus("JSON copiado.", "ok");
+      });
+    } else {
+      document.execCommand("copy");
+      mostrarStatus("JSON copiado.", "ok");
+    }
+  }
+
+  function aoMudarModo() {
+    var modo = el("modo").value;
+    el("referencia").disabled = modo === "recente";
+    atualizarPreview();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    el("btnGerar").addEventListener("click", gerarJson);
+    el("btnBaixar").addEventListener("click", baixarJson);
+    el("btnCopiar").addEventListener("click", copiarJson);
+
+    el("modo").addEventListener("change", aoMudarModo);
+    el("referencia").addEventListener("input", atualizarPreview);
+    el("qtd").addEventListener("input", atualizarPreview);
+
+    atualizarPreview();
+  });
+})();
+</script>
+</body>
+</html>
