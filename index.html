@@ -110,6 +110,54 @@
       border-radius: 6px;
     }
 
+    .competencia-combinada {
+      display: grid;
+      grid-template-columns: 1.2fr auto 90px auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .competencia-combinada .simbolo {
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+      color: #102a27;
+    }
+    .competencia-combinada .meses-label {
+      font-weight: bold;
+      font-size: 16px;
+      color: #102a27;
+      white-space: nowrap;
+    }
+
+    .indicadores-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .indicador-card {
+      border: 1px solid #b9d6d1;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fffd;
+      box-shadow: 0 4px 12px rgba(0, 64, 58, 0.06);
+    }
+    .indicador-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: #00796f;
+    }
+    @media (max-width: 600px) {
+      .competencia-combinada {
+        grid-template-columns: 1fr;
+      }
+      .competencia-combinada .simbolo,
+      .competencia-combinada .meses-label {
+        text-align: left;
+      }
+    }
+
+
     .site-footer {
       margin-top: 10px;
       background: #183b37;
@@ -199,50 +247,57 @@
 
     <label for="modo">Modo de coleta</label>
     <select id="modo">
-      <option value="inclui">Mês informado + 11 anteriores</option>
-      <option value="antes">Somente meses anteriores ao mês informado</option>
-      <option value="recente">Mês mais recente do SISAB + anteriores</option>
+      <option value="recente" selected>Competência mais atualizada do SISAB (mais recente) + 11 anteriores</option>
+      <option value="inclui">Competência informada pelo usuário + 11 anteriores</option>
     </select>
 
-    <div class="row">
-      <div>
-        <label for="referencia">Competência de referência</label>
-        <input id="referencia" value="202409" maxlength="6" />
-        <p class="help">Formato <code>AAAAMM</code>. Ex.: 202409.</p>
-      </div>
-      <div>
-        <label for="qtd">Quantidade de meses</label>
-        <input id="qtd" type="number" min="1" max="36" value="12" />
-      </div>
+    <label id="labelReferencia" for="referencia">Competência mais atualizada do SISAB</label>
+    <div class="competencia-combinada">
+      <input id="referencia" value="202409" maxlength="6" />
+      <span class="simbolo">+</span>
+      <select id="qtd">
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11" selected>11</option>
+      </select>
+      <span class="meses-label">anteriores</span>
     </div>
+    <p id="helpReferencia" class="help">Neste modo, a competência inicial será detectada automaticamente no SISAB. O SISAB restringe a consulta a 12 competências; por isso, use no máximo 11 anteriores além da competência inicial.</p>
 
-    <div class="row">
-      <div>
-        <label for="codigo">Código do indicador</label>
-        <input id="codigo" value="ABP024" />
-      </div>
-      <div>
-        <label for="indicador">Nome do indicador</label>
-        <input id="indicador" value="Rast. cardiovascular" />
-      </div>
-    </div>
+    <label for="qtdIndicadores">Quantidade de indicadores</label>
+    <select id="qtdIndicadores">
+      <option value="1" selected>1 indicador</option>
+      <option value="2">2 indicadores</option>
+      <option value="3">3 indicadores</option>
+      <option value="4">4 indicadores</option>
+      <option value="5">5 indicadores</option>
+      <option value="6">6 indicadores</option>
+      <option value="7">7 indicadores</option>
+      <option value="8">8 indicadores</option>
+      <option value="9">9 indicadores</option>
+      <option value="10">10 indicadores</option>
+      <option value="11">11 indicadores</option>
+      <option value="12">12 indicadores</option>
+    </select>
+    <p class="help">Cada indicador terá seu próprio tipo de produção e problema/condição avaliada.</p>
 
-    <label for="tipo">Tipo de produção</label>
-    <input id="tipo" value="Atendimento Individual" />
+    <div id="indicadoresContainer" class="indicadores-grid"></div>
 
-    <div class="row">
-      <div>
-        <label for="macro">Nome do macro</label>
-        <input id="macro" value="MACRO_SISAB_SDS_GERADO" />
-      </div>
-      <div>
-        <label for="csv">Nome do CSV</label>
-        <input id="csv" value="dados_sisab.csv" />
-      </div>
-    </div>
+    <label for="macro">Nome da automação e do CSV</label>
+    <input id="macro" value="AUTOMACAO_SISAB_INDICADOR" />
+    <p class="help">O texto informado será usado para nomear os arquivos de automação <strong>(JSON)</strong> e de dados <strong>(CSV)</strong>. Ex.: <code>AUTOMACAO_SISAB_INDICADOR</code> gera <code>AUTOMACAO_SISAB_INDICADOR.json</code> e <code>AUTOMACAO_SISAB_INDICADOR.csv</code>. <strong>Evite acentos, espaços e caracteres especiais.</strong></p>
 
-    <button id="btnGerar" class="primary" type="button">Gerar JSON</button>
-    <button id="btnBaixar" class="secondary" type="button">Baixar JSON</button>
+    <button id="btnGerar" class="primary" type="button">Gerar automação (JSON)</button>
+    <button id="btnBaixar" class="secondary" type="button">Baixar automação (JSON)</button>
     <button id="btnCopiar" class="secondary" type="button">Copiar JSON</button>
 
     <div id="status" class="status"></div>
@@ -250,16 +305,22 @@
 
   <section class="card">
     <h2>Prévia</h2>
-    <p class="help">Mostra quais competências serão consultadas. No modo “mais recente”, a sequência real será calculada no SISAB.</p>
+    <p class="help">Mostra quais competências serão consultadas. A competência inicial muda conforme o modo de coleta escolhido.</p>
     <pre id="preview"></pre>
 
-    <h2>Como usar</h2>
+    <h2>Formato do CSV</h2>
+    <p class="help">O CSV terá apenas uma coluna de data, chamada <strong>Competencia</strong>, e uma coluna para cada indicador escolhido. Cada linha representa uma competência consultada.</p>
+    <pre>Competencia,ABP006,ID_2,ID_3
+202604,569.390,2.634.219,210.207</pre>
+
+    <h2>Como usar no site</h2>
     <p class="help">
-      1. Clique em <strong>Gerar JSON</strong>.<br>
-      2. Clique em <strong>Baixar JSON</strong>.<br>
-      3. Importe o arquivo no Ui.Vision.<br>
-      4. Rode com <strong>Play</strong>, não com LOOP.<br>
-      5. O resultado será salvo no arquivo CSV configurado.
+      1. Preencha o modo de coleta, a competência, a quantidade de anteriores e os indicadores.<br>
+      2. Clique em <strong>Gerar automação (JSON)</strong>.<br>
+      3. Clique em <strong>Baixar automação (JSON)</strong>.<br>
+      4. Importe o arquivo JSON no Ui.Vision.<br>
+      5. Rode com <strong>Play</strong>, não com LOOP.<br>
+      6. O resultado será salvo no CSV configurado. A macro reaplica a competência antes de cada indicador e salva os valores lado a lado na mesma linha.
     </p>
   </section>
 
@@ -272,8 +333,8 @@
 <footer class="site-footer">
   <div class="footer-content">
     <div class="footer-author">
-      <strong>Arthur Marreiros da Silva</strong>
-      <span>GT2 SDS UnB - Fontes de informação e Análise de Dados em saúde </span>
+      <strong>Desenvolvido por: Arthur Marreiros da Silva</strong>
+      <span>GT2 SDS UnB</span>
     </div>
 
     <div class="footer-logo-box" aria-label="SDS UnB">
@@ -292,6 +353,449 @@
 
   function el(id) {
     return document.getElementById(id);
+  }
+
+  var INDICADORES_POR_TIPO = {
+  "Atendimento Individual": [
+    [
+      "ABP009",
+      "Asma"
+    ],
+    [
+      "ABP019",
+      "Dengue"
+    ],
+    [
+      "ABP008",
+      "Desnutrição"
+    ],
+    [
+      "ABP006",
+      "Diabetes"
+    ],
+    [
+      "ABP010",
+      "DPOC"
+    ],
+    [
+      "ABP020",
+      "DST"
+    ],
+    [
+      "ABP018",
+      "Hanseníase"
+    ],
+    [
+      "ABP005",
+      "Hipertensão Arterial"
+    ],
+    [
+      "ABP007",
+      "Obesidade"
+    ],
+    [
+      "ABP001",
+      "Pré-natal"
+    ],
+    [
+      "ABP004",
+      "Puericultura"
+    ],
+    [
+      "ABP002",
+      "Puerpério (até 42 dias)"
+    ],
+    [
+      "ABP023",
+      "Rastreamento de Câncer de mama"
+    ],
+    [
+      "ABP022",
+      "Rastreamento de Câncer do colo do útero"
+    ],
+    [
+      "ABP024",
+      "Rastreamento de Risco cardiovascular"
+    ],
+    [
+      "ABP015",
+      "Reabilitação"
+    ],
+    [
+      "ABP014",
+      "Saúde Mental"
+    ],
+    [
+      "ABP003",
+      "Saúde Sexual e Reprodutiva"
+    ],
+    [
+      "ABP011",
+      "Tabagismo"
+    ],
+    [
+      "ABP017",
+      "Tuberculose"
+    ],
+    [
+      "ABP012",
+      "Usuário de álcool"
+    ],
+    [
+      "ABP013",
+      "Usuário de outras drogas"
+    ]
+  ],
+  "Atendimento Odontológico": [
+    [
+      "ABPO001",
+      "Acesso a polpa dentária e medicação (por dente)"
+    ],
+    [
+      "ABPO002",
+      "Adaptação de Prótese Dentária"
+    ],
+    [
+      "ABPO003",
+      "Aplicação de cariostático (por dente)"
+    ],
+    [
+      "ABPO004",
+      "Aplicação de selante (por dente)"
+    ],
+    [
+      "ABPO005",
+      "Aplicação tópica de flúor (individual por sessão)"
+    ],
+    [
+      "ABPO006",
+      "Capeamento pulpar"
+    ],
+    [
+      "ABPO007",
+      "Cimentação de prótese"
+    ],
+    [
+      "ABPO008",
+      "Curativo de demora c/ ou s/ preparo biomecânico"
+    ],
+    [
+      "ABPG008",
+      "Drenagem de abscesso"
+    ],
+    [
+      "ABPO010",
+      "Evidenciação de placa bacteriana"
+    ],
+    [
+      "ABPO011",
+      "Exodontia de dente decíduo"
+    ],
+    [
+      "ABPO012",
+      "Exodontia de dente permanente"
+    ],
+    [
+      "ABPO013",
+      "Instalação de prótese dentária"
+    ],
+    [
+      "ABPO014",
+      "Moldagem dento-gengival p/ construção de prótese dentária"
+    ],
+    [
+      "ABPO015",
+      "Orientação de Higiene Bucal"
+    ],
+    [
+      "ABPO016",
+      "Profilaxia / Remoção de placa bacteriana"
+    ],
+    [
+      "ABPO017",
+      "Pulpotomia dentária"
+    ],
+    [
+      "ABPO018",
+      "Radiografia Periapical / Interproximal"
+    ],
+    [
+      "ABPO019",
+      "Raspagem alisamento e polimento supragengivais (por sextante)"
+    ],
+    [
+      "ABPO020",
+      "Raspagem alisamento subgengivais (por sextante)"
+    ],
+    [
+      "ABPO021",
+      "Restauração de dente decíduo"
+    ],
+    [
+      "ABPO022",
+      "Restauração de dente permanente anterior"
+    ],
+    [
+      "ABPO023",
+      "Restauração de dente permanente posterior"
+    ],
+    [
+      "ABPG018",
+      "Retirada de pontos de cirurgias básicas (por paciente)"
+    ],
+    [
+      "ABPO025",
+      "Selamento provisório de cavidade dentária"
+    ],
+    [
+      "ABPO026",
+      "Tratamento de alveolite"
+    ],
+    [
+      "ABPO027",
+      "Ulotomia / Ulectomia"
+    ]
+  ],
+  "Procedimento": [
+    [
+      "ABPG001",
+      "Acupuntura com inserção de agulhas"
+    ],
+    [
+      "ABPG002",
+      "Administração de vitamina A"
+    ],
+    [
+      "ABPG003",
+      "Cateterismo vesical de alívio"
+    ],
+    [
+      "ABPG004",
+      "Cauterização química de pequenas lesões"
+    ],
+    [
+      "ABPG005",
+      "Cirurgia de unha (cantoplastia)"
+    ],
+    [
+      "ABPG006",
+      "Cuidado de estomas"
+    ],
+    [
+      "ABPG007",
+      "Curativo especial"
+    ],
+    [
+      "ABPG008",
+      "Drenagem de abscesso"
+    ],
+    [
+      "ABEX004",
+      "Eletrocardiograma"
+    ],
+    [
+      "ABPG010",
+      "Coleta de citopatológico de colo uterino"
+    ],
+    [
+      "ABPG011",
+      "Exame do pé diabético"
+    ],
+    [
+      "ABPG012",
+      "Exérese / Biópsia / Punção de tumores superficiais de pele"
+    ],
+    [
+      "ABPG013",
+      "Fundoscopia (exame de fundo de olho)"
+    ],
+    [
+      "ABPG014",
+      "Infiltração em cavidade sinovial"
+    ],
+    [
+      "ABPG015",
+      "Remoção de corpo estranho da cavidade auditiva e nasal"
+    ],
+    [
+      "ABPG016",
+      "Remoção de corpo estranho subcutâneo"
+    ],
+    [
+      "ABPG017",
+      "Retirada de cerume"
+    ],
+    [
+      "ABPG018",
+      "Retirada de pontos de cirurgias"
+    ],
+    [
+      "ABPG019",
+      "Sutura simples"
+    ],
+    [
+      "ABPG020",
+      "Triagem oftalmológica"
+    ],
+    [
+      "ABPG021",
+      "Tamponamento de epistaxe"
+    ],
+    [
+      "ABPG022",
+      "Teste rápido de gravidez"
+    ],
+    [
+      "ABPG040",
+      "Teste rápido para dosagem de proteinúria"
+    ],
+    [
+      "ABPG024",
+      "Teste rápido para HIV"
+    ],
+    [
+      "ABPG025",
+      "Teste rápido para hepatite C"
+    ],
+    [
+      "ABPG026",
+      "Teste rápido para sífilis"
+    ],
+    [
+      "ABPG027",
+      "Administração de medicamentos via oral"
+    ],
+    [
+      "ABPG028",
+      "Administração de medicamentos via intramuscular"
+    ],
+    [
+      "ABPG029",
+      "Administração de medicamentos via endovenosa"
+    ],
+    [
+      "ABPG030",
+      "Administração de medicamentos via inalação / nebulização"
+    ],
+    [
+      "ABPG031",
+      "Administração de medicamentos via tópica"
+    ],
+    [
+      "ABPG032",
+      "Administração de penincilina para tratamento de sífilis"
+    ]
+  ],
+  "Visita Domiciliar": []
+};
+
+  function preencherProblemas(tipoId, problemaId) {
+    var tipo = el(tipoId).value;
+    var select = el(problemaId);
+    var lista = INDICADORES_POR_TIPO[tipo] || [];
+
+    select.innerHTML = "";
+
+    if (!lista.length) {
+      var vazio = document.createElement("option");
+      vazio.value = "|";
+      vazio.dataset.codigo = "";
+      vazio.dataset.nome = "";
+      vazio.textContent = "Sem problema/condição avaliada";
+      select.appendChild(vazio);
+      select.disabled = true;
+      return;
+    }
+
+    select.disabled = false;
+    lista.forEach(function(item) {
+      var opt = document.createElement("option");
+      opt.value = item[0] + "|" + item[1];
+      opt.dataset.codigo = item[0];
+      opt.dataset.nome = item[1];
+      opt.textContent = item[0] + " - " + item[1];
+      select.appendChild(opt);
+    });
+  }
+
+  function renderIndicadores() {
+    var qtd = Number(el("qtdIndicadores").value || 1);
+    var container = el("indicadoresContainer");
+    var antigos = [];
+    for (var i = 1; i <= 12; i++) {
+      var tipoAntigo = document.getElementById("tipoInd" + i);
+      var problemaAntigo = document.getElementById("problemaInd" + i);
+      antigos[i] = {
+        tipo: tipoAntigo ? tipoAntigo.value : "",
+        problema: problemaAntigo ? problemaAntigo.value : ""
+      };
+    }
+
+    container.innerHTML = "";
+
+    for (var n = 1; n <= qtd; n++) {
+      var card = document.createElement("div");
+      card.className = "indicador-card";
+      card.innerHTML =
+        '<h3>Indicador ' + n + '</h3>' +
+        '<label for="tipoInd' + n + '">Tipo de produção</label>' +
+        '<select id="tipoInd' + n + '">' +
+          '<option value="Atendimento Individual">Atendimento Individual</option>' +
+          '<option value="Atendimento Odontológico">Atendimento Odontológico</option>' +
+          '<option value="Procedimento">Procedimento</option>' +
+          '<option value="Visita Domiciliar">Visita Domiciliar</option>' +
+        '</select>' +
+        '<label for="problemaInd' + n + '">Problema/Condição Avaliada</label>' +
+        '<select id="problemaInd' + n + '"></select>';
+
+      container.appendChild(card);
+
+      var tipoSel = el("tipoInd" + n);
+      var problemaSel = el("problemaInd" + n);
+
+      if (antigos[n] && antigos[n].tipo) {
+        tipoSel.value = antigos[n].tipo;
+      }
+
+      preencherProblemas("tipoInd" + n, "problemaInd" + n);
+
+      if (antigos[n] && antigos[n].problema) {
+        problemaSel.value = antigos[n].problema;
+      }
+
+      tipoSel.addEventListener("change", (function(idx) {
+        return function() {
+          preencherProblemas("tipoInd" + idx, "problemaInd" + idx);
+        };
+      })(n));
+    }
+  }
+
+  function coletarIndicadoresConfigurados() {
+    var qtd = Number(el("qtdIndicadores").value || 1);
+    var lista = [];
+
+    for (var n = 1; n <= qtd; n++) {
+      var tipo = el("tipoInd" + n).value || "Atendimento Individual";
+      var select = el("problemaInd" + n);
+      var opt = select.selectedOptions[0];
+      var partes = String(select.value || "|").split("|");
+      var codigo = (opt && opt.dataset.codigo) || partes[0] || "";
+      var nome = (opt && opt.dataset.nome) || partes.slice(1).join("|") || "";
+
+      if (!codigo && tipo !== "Visita Domiciliar") {
+        throw new Error("Selecione o problema/condição avaliada do Indicador " + n + ".");
+      }
+
+      lista.push({
+        tipo: tipo,
+        codigo: codigo,
+        nome: nome,
+        indice: n
+      });
+    }
+
+    return lista;
   }
 
   function mostrarStatus(texto, tipo) {
@@ -332,14 +836,18 @@
   function atualizarPreview() {
     var modo = el("modo").value;
     var ref = soNumeros(el("referencia").value);
-    var qtd = Number(el("qtd").value || 12);
+    var anteriores = Number(el("qtd").value || 11);
+    var total = anteriores + 1;
 
     if (modo === "recente") {
       var exemplo = [];
-      exemplo.push("A competência mais recente será detectada automaticamente no SISAB.");
+      exemplo.push("A competência mais atualizada será detectada automaticamente no SISAB.");
+      exemplo.push("");
+      exemplo.push("Serão consultadas " + total + " competências no total: a mais atualizada + " + anteriores + " anteriores.");
+      exemplo.push("O SISAB restringe a consulta a no máximo 12 competências.");
       exemplo.push("");
       exemplo.push("Exemplo: se o SISAB tiver 202608 como mais recente:");
-      for (var i = 0; i < Math.min(qtd, 18); i++) {
+      for (var i = 0; i < total; i++) {
         exemplo.push(menosMeses("202608", i));
       }
       el("preview").textContent = exemplo.join("\n");
@@ -351,10 +859,13 @@
       return;
     }
 
-    var inicio = modo === "antes" ? 1 : 0;
     var linhas = [];
-    for (var j = 0; j < qtd; j++) {
-      linhas.push(menosMeses(ref, inicio + j));
+    linhas.push("Competência informada pelo usuário: " + ref);
+    linhas.push("Serão consultadas " + total + " competências no total: competência informada + " + anteriores + " anteriores.");
+    linhas.push("O SISAB restringe a consulta a no máximo 12 competências.");
+    linhas.push("");
+    for (var j = 0; j < total; j++) {
+      linhas.push(menosMeses(ref, j));
     }
     el("preview").textContent = linhas.join("\n");
   }
@@ -401,37 +912,105 @@
 
   function jsSelecionaCompetencia() {
     return ""
-      + "var alvo = window.sdsCompetenciaAlvo || ''; "
+      + "var alvo = String(window.sdsCompetenciaAlvo || String('${competencia}' || '')).replace(/[^0-9]/g,'').trim(); window.sdsCompetenciaAlvo = alvo; "
       + "var status = 'OK'; "
       + "var container = document.querySelector('#competencia'); "
       + "if (!container) { status = 'FILTRO_COMPETENCIA_NAO_ENCONTRADO'; window.sdsStatusCompetencia = status; return status; } "
-      + "function clicar(cb) { var label = cb.closest('label'); if (label) { label.click(); } else { cb.click(); } } "
-      + "container.querySelectorAll('input[type=checkbox]').forEach(function(cb) { if (!cb.disabled && cb.checked) { clicar(cb); } }); "
+      + "function disparar(el){ ['input','change'].forEach(function(t){ try{ el.dispatchEvent(new Event(t,{bubbles:true})); }catch(e){} }); } "
+      + "function clicar(el){ if(!el) return; try{ el.click(); }catch(e){} } "
+      + "function clicarCheckbox(cb){ var label = cb.closest('label'); if (label) { clicar(label); } else { clicar(cb); } } "
+      + "var marcouSelect = false; "
+      + "var selects = Array.from(document.querySelectorAll('select')).filter(function(sel){ return Array.from(sel.options || []).some(function(o){ return String(o.value || '').trim() === alvo || String(o.textContent || '').trim() === alvo; }); }); "
+      + "selects.forEach(function(sel){ "
+      + "  Array.from(sel.options || []).forEach(function(o){ var ok = String(o.value || '').trim() === alvo || String(o.textContent || '').trim() === alvo; o.selected = ok; }); "
+      + "  try { sel.value = alvo; } catch(e) {} "
+      + "  disparar(sel); "
+      + "  marcouSelect = true; "
+      + "  try { if (window.jQuery) { var $s = window.jQuery(sel); $s.val([alvo]).trigger('change'); if ($s.multiselect) { try { $s.multiselect('deselectAll', false); } catch(e0) {} try { $s.multiselect('select', [alvo]); } catch(e1) {} try { $s.multiselect('refresh'); } catch(e2) {} } } } catch(e3) {} "
+      + "}); "
+      + "container.querySelectorAll('input[type=checkbox]').forEach(function(cb) { if (!cb.disabled && cb.checked && String(cb.value || '').trim() !== alvo) { clicarCheckbox(cb); } }); "
       + "var cb = Array.from(container.querySelectorAll('input[type=checkbox]')).find(function(x) { return (x.value || '').trim() === alvo; }); "
-      + "if (!cb) { status = 'COMPETENCIA_NAO_ENCONTRADA: ' + alvo; window.sdsStatusCompetencia = status; return status; } "
-      + "if (!cb.checked) { clicar(cb); } "
+      + "if (cb && !cb.checked) { clicarCheckbox(cb); } "
+      + "try { var botao = container.querySelector('button span'); if (botao) botao.textContent = alvo; } catch(e4) {} "
+      + "try { var btn = container.querySelector('button'); if (btn) { btn.setAttribute('title', alvo); btn.classList.remove('error'); } } catch(e5) {} "
+      + "var selecionadoSelect = Array.from(document.querySelectorAll('select')).some(function(sel){ return Array.from(sel.selectedOptions || []).some(function(o){ return String(o.value || '').trim() === alvo || String(o.textContent || '').trim() === alvo; }); }); "
+      + "var selecionadoCheckbox = !!(cb && cb.checked); "
+      + "if (!selecionadoSelect && !selecionadoCheckbox && !marcouSelect) { status = 'COMPETENCIA_NAO_SELECIONADA: ' + alvo; window.sdsStatusCompetencia = status; return status; } "
       + "window.sdsStatusCompetencia = status; "
-      + "return status;";
+      + "return status + ' | select=' + selecionadoSelect + ' | checkbox=' + selecionadoCheckbox + ' | alvo=' + alvo;";
+  }
+
+  function jsAbreFiltroIndicador() {
+    return ""
+      + "var ind = String('${codigoIndicador}' || '').replace(/^['\\\"]|['\\\"]$/g,'').trim(); "
+      + "var nome = String('${nomeIndicador}' || '').replace(/^['\\\"]|['\\\"]$/g,'').trim(); "
+      + "var tipo = String('${tipoProducao}' || '').replace(/^['\\\"]|['\\\"]$/g,'').trim().toLowerCase(); "
+      + "if (!ind && !nome) { return 'SEM_INDICADOR_PARA_TIPO'; } "
+      + "function norm(t){ return String(t||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(); } "
+      + "function visivel(el){ if(!el) return false; var r=el.getBoundingClientRect(); var st=getComputedStyle(el); return r.width>0 && r.height>0 && st.display!=='none' && st.visibility!=='hidden'; } "
+      + "function clicar(el){ if(!el) return false; try{ el.scrollIntoView({block:'center'}); }catch(e){} try{ el.click(); return true; }catch(e2){ return false; } } "
+      + "var seletores = []; "
+      + "if (tipo.indexOf('individual') >= 0) { "
+      + "  seletores = ['#filtrosAtendIndividual > div > div > div:nth-child(3) > div button', '#filtrosAtendIndividual button', '#filtrosAtendIndividual .dropdown-toggle', '#filtrosAtendIndividual span']; "
+      + "} else if (tipo.indexOf('odont') >= 0) { "
+      + "  seletores = ['#filtrosAtendOdontologico button', '#filtrosAtendOdonto button', '#filtrosAtendOdontologico .dropdown-toggle', '#filtrosAtendOdonto .dropdown-toggle']; "
+      + "} else if (tipo.indexOf('proced') >= 0) { "
+      + "  seletores = ['#filtrosProcedimento button', '#filtrosProcedimentos button', '#filtrosProcedimento .dropdown-toggle', '#filtrosProcedimentos .dropdown-toggle']; "
+      + "} "
+      + "for (var i=0; i<seletores.length; i++) { "
+      + "  var btn = document.querySelector(seletores[i]); "
+      + "  if (btn && visivel(btn)) { clicar(btn); return 'OK_ABRIU_FILTRO_INDICADOR_' + seletores[i]; } "
+      + "} "
+      + "var todosBotoes = Array.from(document.querySelectorAll('button, [role=button], .dropdown-toggle')).filter(visivel); "
+      + "var btn2 = todosBotoes.find(function(b){ var t=norm(b.textContent); return t.indexOf('selecione')>=0 || t.indexOf('selecion')>=0 || t.indexOf('condicao')>=0 || t.indexOf('avaliada')>=0 || t.indexOf('procedimento')>=0; }); "
+      + "if (btn2) { clicar(btn2); return 'OK_ABRIU_FILTRO_INDICADOR_FALLBACK'; } "
+      + "return 'OK_SEGUIR_SEM_ABRIR_FILTRO_INDICADOR';";
   }
 
   function jsSelecionaIndicador() {
     return ""
       + "var ind = String('${codigoIndicador}' || '').replace(/^['\\\"]|['\\\"]$/g,'').trim(); "
       + "var nome = String('${nomeIndicador}' || '').replace(/^['\\\"]|['\\\"]$/g,'').toLowerCase(); "
+      + "var tipo = String('${tipoProducao}' || '').replace(/^['\\\"]|['\\\"]$/g,'').trim().toLowerCase(); "
       + "var status = 'OK'; "
-      + "var box = document.querySelector('#filtrosAtendIndividual > div > div > div:nth-child(3) > div'); "
-      + "var container = box || document.querySelector('#filtrosAtendIndividual'); "
-      + "if (!container) { status = 'FILTRO_INDICADOR_NAO_ENCONTRADO'; window.sdsStatusIndicador = status; return status; } "
+      + "if (!ind && !nome) { window.sdsStatusIndicador = status; return status; } "
+      + "function norm(t){ return String(t||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(); } "
       + "function textoLabel(cb) { var label = cb.closest('label'); return label ? (label.textContent || '').trim().toLowerCase() : ''; } "
       + "function clicar(cb) { var label = cb.closest('label'); if (label) { label.click(); } else { cb.click(); } } "
-      + "var todos = Array.from(container.querySelectorAll('input[type=checkbox]')); "
-      + "var cb = todos.find(function(x) { return (x.value || '').trim() === ind; }); "
-      + "if (!cb) { cb = todos.find(function(x) { var t = textoLabel(x); return t.indexOf('rast') >= 0 && t.indexOf('cardiovascular') >= 0; }); } "
-      + "if (!cb) { status = 'INDICADOR_NAO_ENCONTRADO: ' + ind; window.sdsStatusIndicador = status; return status; } "
-      + "todos.forEach(function(x) { if (!x.disabled && x.checked && x !== cb) { clicar(x); } }); "
+      + "function dentroCompetencia(x){ var c = document.querySelector('#competencia'); return c && c.contains(x); } "
+      + "function chaveNome(){ return nome.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(function(w){ return w.length >= 4; }); } "
+      + "function procurarNaLista(lista){ "
+      + "  var cb = lista.find(function(x) { return !dentroCompetencia(x) && (x.value || '').trim() === ind; }); "
+      + "  if (cb) return cb; "
+      + "  var palavras = chaveNome(); "
+      + "  if (!palavras.length) return null; "
+      + "  return lista.find(function(x) { "
+      + "    if (dentroCompetencia(x)) return false; "
+      + "    var t = norm(textoLabel(x)); "
+      + "    return palavras.every(function(w){ return t.indexOf(w) >= 0; }); "
+      + "  }) || null; "
+      + "} "
+      + "var candidatos = []; "
+      + "if (tipo.indexOf('individual') >= 0) { candidatos = ['#filtrosAtendIndividual']; } "
+      + "else if (tipo.indexOf('odont') >= 0) { candidatos = ['#filtrosAtendOdontologico', '#filtrosAtendOdonto']; } "
+      + "else if (tipo.indexOf('proced') >= 0) { candidatos = ['#filtrosProcedimento', '#filtrosProcedimentos']; } "
+      + "else { candidatos = ['#filtrosAtendIndividual', '#filtrosAtendOdontologico', '#filtrosAtendOdonto', '#filtrosProcedimento', '#filtrosProcedimentos']; } "
+      + "var containers = candidatos.map(function(s){ return document.querySelector(s); }).filter(Boolean); "
+      + "var todos = []; "
+      + "containers.forEach(function(c){ Array.from(c.querySelectorAll('input[type=checkbox]')).forEach(function(x){ if (todos.indexOf(x)<0) todos.push(x); }); }); "
+      + "var cb = procurarNaLista(todos); "
+      + "var origem = 'container_tipo'; "
+      + "if (!cb) { "
+      + "  cb = procurarNaLista(Array.from(document.querySelectorAll('input[type=checkbox]'))); "
+      + "  origem = 'documento_sem_competencia'; "
+      + "} "
+      + "if (!cb) { status = 'INDICADOR_NAO_ENCONTRADO: ' + ind + ' - ' + nome; window.sdsStatusIndicador = status; return status; } "
+      + "var grupo = cb.closest('ul.multiselect-container, .multiselect-container, .dropdown-menu, .btn-group, .form-group, .panel, div'); "
+      + "var todosMesmoFiltro = grupo ? Array.from(grupo.querySelectorAll('input[type=checkbox]')).filter(function(x){ return !dentroCompetencia(x); }) : [cb]; "
+      + "todosMesmoFiltro.forEach(function(x) { if (!x.disabled && x.checked && x !== cb) { clicar(x); } }); "
       + "if (!cb.checked) { clicar(cb); } "
       + "window.sdsStatusIndicador = status; "
-      + "return status;";
+      + "return status + ' | indicador=' + ind + ' | filtroLimitado=true | origem=' + origem;";
   }
 
   function jsLerValor() {
@@ -447,8 +1026,10 @@
       + "return 'SEM_DADO_NUMERICO_NA_TABELA';";
   }
 
-  function adicionarBloco(commands, modo, offset) {
-    commands.push(cmd("echo", "========== Coleta " + (offset + 1) + " =========="));
+  function adicionarBloco(commands, modo, offset, indicadores) {
+    commands.push(cmd("echo", "========== Coleta competência " + (offset + 1) + " =========="));
+
+    // Abre a competência só para descobrir a referência mais recente ou calcular a competência informada.
     commands.push(cmd("store", "true", "!ERRORIGNORE"));
     commands.push(cmd("click", "xpath=//*[@id=\"competencia\"]/div/button/span"));
     commands.push(cmd("store", "false", "!ERRORIGNORE"));
@@ -458,65 +1039,98 @@
     commands.push(cmd("executeScript", "return window.sdsCompetenciaReferencia || '';", "referenciaUsada"));
     commands.push(cmd("echo", "referencia=${referenciaUsada} | competencia=${competencia}"));
 
-    commands.push(cmd("executeScript", jsSelecionaCompetencia(), "statusCompetencia"));
-    commands.push(cmd("echo", "statusCompetencia=${statusCompetencia}"));
+    for (var k = 0; k < indicadores.length; k++) {
+      var item = indicadores[k];
+      var idx = k + 1;
+      var valorVar = "valorIndicador" + idx;
 
-    commands.push(cmd("click", "id=tpProducao"));
-    commands.push(cmd("select", "id=tpProducao", "label=${tipoProducao}"));
-    commands.push(cmd("pause", "2000"));
+      commands.push(cmd("echo", "----- Indicador " + idx + ": " + item.codigo + " - " + item.nome + " -----"));
+      commands.push(cmd("store", item.codigo, "codigoIndicador"));
+      commands.push(cmd("store", item.nome, "nomeIndicador"));
+      commands.push(cmd("store", item.tipo, "tipoProducao"));
 
-    commands.push(cmd("store", "true", "!ERRORIGNORE"));
-    commands.push(cmd("click", "xpath=//*[@id=\"filtrosAtendIndividual\"]/div/div/div[3]/div/button/span"));
-    commands.push(cmd("store", "false", "!ERRORIGNORE"));
-    commands.push(cmd("pause", "1500"));
+      // O tipo de produção pode limpar a competência, então a competência é reaplicada depois.
+      commands.push(cmd("click", "id=tpProducao"));
+      commands.push(cmd("select", "id=tpProducao", "label=${tipoProducao}"));
+      commands.push(cmd("pause", "2500"));
+      commands.push(cmd("waitForElementVisible", "xpath=//*[@id=\"competencia\"]/div/button/span", "120000"));
 
-    commands.push(cmd("executeScript", jsSelecionaIndicador(), "statusIndicador"));
-    commands.push(cmd("echo", "statusIndicador=${statusIndicador}"));
+      commands.push(cmd("executeScript", "window.sdsCompetenciaAlvo = String('${competencia}' || '').replace(/[^0-9]/g,''); return window.sdsCompetenciaAlvo;", "competenciaAlvoReaplicada"));
+      commands.push(cmd("echo", "competenciaAlvoReaplicada=${competenciaAlvoReaplicada}"));
 
-    commands.push(cmd("executeScript", "var tb = document.querySelector('#tabela tbody'); if (tb) { tb.innerHTML = ''; } return 'OK';", "resetTabela"));
-    commands.push(cmd("click", "id=verTela"));
-    commands.push(cmd("pause", "10000"));
+      commands.push(cmd("store", "true", "!ERRORIGNORE"));
+      commands.push(cmd("click", "xpath=//*[@id=\"competencia\"]/div/button/span"));
+      commands.push(cmd("store", "false", "!ERRORIGNORE"));
+      commands.push(cmd("pause", "1200"));
 
-    commands.push(cmd("store", "true", "!ERRORIGNORE"));
-    commands.push(cmd("waitForElementVisible", "xpath=//*[@id='tabela']/tbody/tr/td[2][normalize-space()!='' and normalize-space()!='OK']", "120000"));
-    commands.push(cmd("store", "false", "!ERRORIGNORE"));
-    commands.push(cmd("pause", "3000"));
+      commands.push(cmd("executeScript", jsSelecionaCompetencia(), "statusCompetencia"));
+      commands.push(cmd("echo", "statusCompetencia=${statusCompetencia}"));
+      commands.push(cmd("pause", "1800"));
 
-    commands.push(cmd("executeScript", jsLerValor(), "valor"));
-    commands.push(cmd("echo", "CSV: referencia=${referenciaUsada} | competencia=${competencia} | indicador=${codigoIndicador} | valor=${valor}"));
+      commands.push(cmd("store", "true", "!ERRORIGNORE"));
+      commands.push(cmd("executeScript", jsAbreFiltroIndicador(), "statusFiltroIndicador"));
+      commands.push(cmd("store", "false", "!ERRORIGNORE"));
+      commands.push(cmd("echo", "statusFiltroIndicador=${statusFiltroIndicador}"));
+      commands.push(cmd("pause", "1500"));
 
-    commands.push(cmd("store", "${referenciaUsada}", "!csvLine"));
+      commands.push(cmd("executeScript", jsSelecionaIndicador(), "statusIndicador"));
+      commands.push(cmd("echo", "statusIndicador=${statusIndicador}"));
+      commands.push(cmd("executeScript", "if (window.sdsStatusIndicador && window.sdsStatusIndicador !== 'OK') { var tb = document.querySelector('#tabela tbody'); if (tb) { tb.innerHTML = '<tr><td>Erro</td><td>' + window.sdsStatusIndicador + '</td></tr>'; } return window.sdsStatusIndicador; } return 'OK';", "preStatusIndicador"));
+
+      commands.push(cmd("executeScript", "var tb = document.querySelector('#tabela tbody'); if (tb && (!window.sdsStatusIndicador || window.sdsStatusIndicador === 'OK')) { tb.innerHTML = ''; } return 'OK';", "resetTabela"));
+      commands.push(cmd("click", "id=verTela"));
+      commands.push(cmd("pause", "15000"));
+
+      commands.push(cmd("store", "true", "!ERRORIGNORE"));
+      commands.push(cmd("waitForElementVisible", "xpath=//*[@id='tabela']/tbody/tr/td[2][normalize-space()!='' and normalize-space()!='OK']", "120000"));
+      commands.push(cmd("store", "false", "!ERRORIGNORE"));
+      commands.push(cmd("pause", "3000"));
+
+      commands.push(cmd("executeScript", jsLerValor(), valorVar));
+      commands.push(cmd("echo", "valor indicador " + idx + " = ${" + valorVar + "}"));
+      commands.push(cmd("pause", "1000"));
+    }
+
     commands.push(cmd("store", "${competencia}", "!csvLine"));
-    commands.push(cmd("store", "${codigoIndicador}", "!csvLine"));
-    commands.push(cmd("store", "${valor}", "!csvLine"));
+
+    for (var j = 0; j < indicadores.length; j++) {
+      var varValor = "valorIndicador" + (j + 1);
+      commands.push(cmd("store", "${" + varValor + "}", "!csvLine"));
+    }
+
     commands.push(cmd("csvSave", "${nomeCsv}"));
-    commands.push(cmd("echo", "Linha salva no ${nomeCsv}"));
+    commands.push(cmd("echo", "Linha salva no ${nomeCsv}: Competencia + valores dos indicadores"));
     commands.push(cmd("pause", "2000"));
   }
 
   function montarMacro() {
     var modo = el("modo").value;
     var ref = soNumeros(el("referencia").value);
-    var qtd = Number(el("qtd").value || 12);
-    var codigo = el("codigo").value.trim() || "ABP024";
-    var indicador = el("indicador").value.trim() || "Rast. cardiovascular";
-    var tipo = el("tipo").value.trim() || "Atendimento Individual";
-    var macro = el("macro").value.trim() || "MACRO_SISAB_SDS_GERADO";
-    var csv = el("csv").value.trim() || "dados_sisab.csv";
+    var anteriores = Number(el("qtd").value || 11);
+    var qtd = anteriores + 1;
+    var indicadores = coletarIndicadoresConfigurados();
+
+    var macro = el("macro").value.trim() || "AUTOMACAO_SISAB_INDICADOR";
+    macro = macro.replace(/\.json$/i, "").replace(/\.csv$/i, "");
+    var csv = macro + ".csv";
 
     if (modo !== "recente" && !validarCompetencia(ref)) {
       throw new Error("Competência inválida. Use o formato AAAAMM. Ex.: 202409.");
     }
-    if (qtd < 1 || qtd > 36) {
-      throw new Error("Quantidade de meses deve estar entre 1 e 36.");
+    if (anteriores < 0 || anteriores > 11) {
+      throw new Error("Quantidade de competências anteriores deve estar entre 0 e 11. O SISAB restringe a consulta a 12 competências.");
     }
 
     var commands = [];
     commands.push(cmd("store", "FASTV1", "!replayspeed"));
-    commands.push(cmd("store", codigo, "codigoIndicador"));
-    commands.push(cmd("store", indicador, "nomeIndicador"));
-    commands.push(cmd("store", tipo, "tipoProducao"));
     commands.push(cmd("store", csv, "nomeCsv"));
+
+    commands.push(cmd("store", "Competencia", "!csvLine"));
+    for (var h = 0; h < indicadores.length; h++) {
+      var cabecalhoIndicador = indicadores[h].codigo || ("ID_" + (h + 1));
+      commands.push(cmd("store", cabecalhoIndicador, "!csvLine"));
+    }
+    commands.push(cmd("csvSave", "${nomeCsv}"));
 
     if (modo !== "recente") {
       commands.push(cmd("store", ref, "competenciaReferencia"));
@@ -526,9 +1140,8 @@
     commands.push(cmd("pause", "10000"));
     commands.push(cmd("waitForElementVisible", "xpath=//*[@id=\"competencia\"]/div/button/span", "120000"));
 
-    var inicio = modo === "antes" ? 1 : 0;
     for (var i = 0; i < qtd; i++) {
-      adicionarBloco(commands, modo, inicio + i);
+      adicionarBloco(commands, modo, i, indicadores);
     }
 
     return {
@@ -544,7 +1157,7 @@
       jsonGerado = JSON.stringify(macro, null, 2);
       el("saida").value = jsonGerado;
       atualizarPreview();
-      mostrarStatus("JSON gerado com sucesso. Agora clique em Baixar JSON.", "ok");
+      mostrarStatus("Automação gerada com sucesso. Agora clique em Baixar automação (JSON).", "ok");
     } catch (e) {
       jsonGerado = "";
       el("saida").value = "";
@@ -556,7 +1169,7 @@
     if (!jsonGerado) gerarJson();
     if (!jsonGerado) return;
 
-    var nome = (el("macro").value.trim() || "MACRO_SISAB_SDS_GERADO").replace(/[^a-zA-Z0-9_-]/g, "_") + ".json";
+    var nome = (el("macro").value.trim() || "MACRO_SISAB_SDS_GERADO").replace(/\.json$/i, "").replace(/\.csv$/i, "").replace(/[^a-zA-Z0-9_-]/g, "_") + ".json";
     var blob = new Blob([jsonGerado], { type: "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
 
@@ -595,6 +1208,15 @@
   function aoMudarModo() {
     var modo = el("modo").value;
     el("referencia").disabled = modo === "recente";
+
+    if (modo === "recente") {
+      el("labelReferencia").textContent = "Competência mais atualizada do SISAB";
+      el("helpReferencia").innerHTML = "Neste modo, a competência inicial será detectada automaticamente no SISAB. O SISAB restringe a consulta a 12 competências; por isso, use no máximo 11 anteriores além da competência inicial.";
+    } else {
+      el("labelReferencia").textContent = "Competência informada pelo usuário";
+      el("helpReferencia").innerHTML = "Formato <code>AAAAMM</code>. Ex.: 202409. O SISAB restringe a consulta a 12 competências; por isso, use no máximo 11 anteriores além da competência informada.";
+    }
+
     atualizarPreview();
   }
 
@@ -604,9 +1226,12 @@
     el("btnCopiar").addEventListener("click", copiarJson);
 
     el("modo").addEventListener("change", aoMudarModo);
+    el("qtdIndicadores").addEventListener("change", renderIndicadores);
     el("referencia").addEventListener("input", atualizarPreview);
     el("qtd").addEventListener("input", atualizarPreview);
+    el("qtd").addEventListener("change", atualizarPreview);
 
+    renderIndicadores();
     atualizarPreview();
   });
 })();
